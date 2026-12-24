@@ -1,14 +1,18 @@
 package com.hospital.management.doctor.service;
 
+import com.hospital.management.doctor.dto.DoctorAppointmentResponse;
 import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.doctor.model.DoctorDocument;
 import com.hospital.management.doctor.repository.DoctorRepository;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 import com.hospital.management.patient.model.PatientDocument;
+import com.hospital.management.patient.model.PatientAppointmentDocument;
 import com.hospital.management.patient.model.PatientDoctorDocument;
 import com.hospital.management.patient.repository.PatientDoctorRespsoitory;
+import com.hospital.management.patient.repository.PatientAppointmentRepository;
 import com.hospital.management.patient.repository.PatientRepository;
 import com.hospital.management.patient.service.PatientMapper;
 import com.hospital.management.exception.ConflictException;
@@ -31,15 +35,17 @@ public class DoctorService {
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
     private final PatientDoctorRespsoitory patientDoctorRespsoitory;
+    private final PatientAppointmentRepository patientAppointmentRepository;
 
     public DoctorService(DoctorRepository doctorRepository, DoctorMapper doctorMapper,
             PatientRepository patientRepository, PatientMapper patientMapper,
-            PatientDoctorRespsoitory patientDoctorRespsoitory) {
+            PatientDoctorRespsoitory patientDoctorRespsoitory,PatientAppointmentRepository patientAppointmentRepository) {
         this.doctorRepository = doctorRepository;
         this.doctorMapper = doctorMapper;
         this.patientRepository = patientRepository;
         this.patientMapper = patientMapper;
         this.patientDoctorRespsoitory = patientDoctorRespsoitory;
+        this.patientAppointmentRepository=patientAppointmentRepository;
     }
 
     public DoctorPatientResponse register(DoctorRegister request) {
@@ -125,6 +131,20 @@ public class DoctorService {
 
     public String normalizeLicence(String licenceNumber) {
         return licenceNumber.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public DoctorAppointmentResponse getAppointementDetails(String name) {
+        DoctorDocument doctor = doctorRepository.findByFullName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("doctor not found" + name));
+        List<PatientAppointmentDocument> doc = patientAppointmentRepository.findByDoctorName(doctor.getfullName());
+        List<PatientAppointmentResponse> patients = new ArrayList<>();
+
+        for (PatientAppointmentDocument patient : doc) {
+            PatientAppointmentDocument p = patientAppointmentRepository.findById(patient.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("patient not found: " + patient.getId()));
+            patients.add(patientMapper.toResponse(p));
+        }
+        return doctorMapper.toResponsee(patients);
     }
 
 }

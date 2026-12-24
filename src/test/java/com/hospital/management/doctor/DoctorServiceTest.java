@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import com.hospital.management.doctor.model.DoctorDocument;
@@ -27,10 +28,13 @@ import com.hospital.management.doctor.service.DoctorService;
 import com.hospital.management.exception.ConflictException;
 import com.hospital.management.exception.ResourceNotFoundException;
 import com.hospital.management.patient.model.Gender;
+import com.hospital.management.patient.model.PatientAppointmentDocument;
 import com.hospital.management.patient.model.PatientDocument;
 import com.hospital.management.patient.repository.PatientDoctorRespsoitory;
 import com.hospital.management.patient.repository.PatientRepository;
+import com.hospital.management.patient.repository.PatientAppointmentRepository;
 import com.hospital.management.patient.service.PatientMapper;
+import com.hospital.management.doctor.dto.DoctorAppointmentResponse;
 import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
@@ -45,11 +49,13 @@ class DoctorServiceTest {
     private PatientRepository patientRepository;
     @Mock
     private PatientDoctorRespsoitory patientDoctorRespsoitory;
+    @Mock
+    private PatientAppointmentRepository patientAppointmentRepository;
 
     @BeforeEach
     void setUp() {
         doctorService = new DoctorService(doctorRepository, new DoctorMapper(), patientRepository, new PatientMapper(),
-                patientDoctorRespsoitory);
+                patientDoctorRespsoitory, patientAppointmentRepository);
     }
 
     @Test
@@ -294,6 +300,61 @@ class DoctorServiceTest {
         DoctorPatientResponse response = doctorService.updateDoctorDetails("doc-1", request);
 
         assertThat(response.fullName()).isEqualTo("xyz");
+    }
+
+    @Test
+    void reviewPatientAppointment() {
+
+        DoctorDocument doctor = new DoctorDocument();
+        doctor.setId("doc-1");
+        doctor.setfullName("abc");
+        doctor.setLicencenumber("lc12");
+        doctor.setSpeciality("health");
+        doctor.setDepartment("dept-1");
+
+        PatientDocument patient = new PatientDocument();
+        patient.setId("patient-1");
+        patient.setFullName("Name");
+        patient.setMedicalRecordNumber("MRN-100001");
+        patient.setGender(Gender.UNKNOWN);
+
+        PatientAppointmentDocument patient2 = new PatientAppointmentDocument();
+        patient2.setId("1");
+        patient2.setDoctorName("abc");
+        patient2.setReason("aaa");
+        patient2.setTime(LocalTime.now());
+
+        when(doctorRepository.findByFullName("abc")).thenReturn(Optional.of(doctor));
+        when(patientAppointmentRepository.save(any(PatientAppointmentDocument.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(patientAppointmentRepository.findByPatientId("1")).thenReturn(List.of(patient2));
+
+        DoctorAppointmentResponse response = doctorService.getAppointementDetails("abc");
+        System.out.println(response);
+    }
+
+    @Test
+    void reviewFailsForUnregisteredDoctorName() {
+
+        when(doctorRepository.findById("invalidId")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> doctorService.getAppointementDetails("invalidId"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void reviewFailsForEmptyDoctorName() {
+
+        when(doctorRepository.findById("")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> doctorService.getAppointementDetails(""))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void reviewFailsForNullDoctorName() {
+
+        when(doctorRepository.findById(null)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> doctorService.getAppointementDetails(null))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
 }

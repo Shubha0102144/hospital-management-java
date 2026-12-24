@@ -4,9 +4,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import com.hospital.management.doctor.dto.DoctorAppointmentResponse;
 import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorResponse;
 import com.hospital.management.doctor.model.DoctorDocument;
+import com.hospital.management.patient.dto.PatientAppointmentResponse;
 import com.hospital.management.patient.dto.PatientDoctorResponse;
 
 @Component
@@ -31,6 +33,11 @@ public class DoctorMapper {
                 document.getSpeciality(),
                 document.getDepartment());
 
+    }
+    public DoctorAppointmentResponse toResponsee(List<PatientAppointmentResponse> patient) {
+        return new DoctorAppointmentResponse(
+       
+            patient);      
     }
 
 }

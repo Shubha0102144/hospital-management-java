@@ -1,5 +1,6 @@
 package com.hospital.management.doctor.controller;
 
+import com.hospital.management.doctor.dto.DoctorAppointmentResponse;
 import com.hospital.management.doctor.dto.DoctorPatientResponse;
 import com.hospital.management.doctor.dto.DoctorRegister;
 import com.hospital.management.doctor.dto.DoctorResponse;
@@ -115,6 +116,19 @@ public class DoctorController {
     public String deleteADoctor(@PathVariable("id") String id) {
         return doctorService.deleteADoctor(id);
 
+    }
+
+    @GetMapping(value = "/doctors/appointment/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize(value = "hasAnyRole('ADMIN','DOCTOR')" + "and authentication.principal.equals(#doctorId) ")
+    @Operation(summary = "review doctors patient appointment", description = "Displays doctor Appointment detials. Requires ADMIN or existing DOCTOR  role.")
+    @ApiResponse(responseCode = "200", description = "Doctor  found", content = @Content(schema = @Schema(implementation = DoctorAppointmentResponse.class)))
+
+    @ApiResponse(responseCode = "403", description = "Is unauthorized", content = @Content)
+
+    @ApiResponse(responseCode = "404", description = "Doctor not found", content = @Content)
+
+    public DoctorAppointmentResponse getAppointementDetails(@PathVariable String doctorName) throws Exception {
+        return doctorService.getAppointementDetails(doctorName);
     }
 
 }
