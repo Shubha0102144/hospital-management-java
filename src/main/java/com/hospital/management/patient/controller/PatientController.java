@@ -131,7 +131,7 @@ public class PatientController {
     @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     @ApiResponse(responseCode = "401", description = "Missing or invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "Insufficient role", content = @Content)
-    public String cancelAnAppointment(String senderId, @PathVariable("id") String id) {
+    public String cancelAnAppointment( @PathVariable("id") String id){
         return patientService.cancelAnAppointment(id);
     }
 }

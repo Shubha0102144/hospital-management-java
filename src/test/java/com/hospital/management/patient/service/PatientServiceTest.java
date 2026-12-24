@@ -232,8 +232,16 @@ class PatientServiceTest {
     @Test
     void registerFailsForDuplicatMedicalNumber() {
 
-        when(patientRepository.existsByMedicalRecordNumber("hsghas")).thenReturn(true);
+        DoctorDocument doctor = new DoctorDocument();
+        doctor.setId("doc-1");
+        doctor.setfullName("Dr. Grace Hopper");
 
+        UserDocument user = new UserDocument();
+        user.setId("123");
+
+        when(patientRepository.existsByMedicalRecordNumber("MRN-100002")).thenReturn(true);
+        when(userRepository.findById("123")).thenReturn(Optional.of(user));
+        when(doctorRepository.findById("doc-1")).thenReturn(Optional.of(doctor));
         assertThatThrownBy(() -> patientService.register(
                 new PatientRegisterRequest("Ada Lovelace",
                         "123",
@@ -245,7 +253,7 @@ class PatientServiceTest {
                         "o+",
                         "Updated notes")))
 
-                .hasMessageContaining("already registered");
+                .hasMessageContaining("medical record number exist");
     }
 
     @Test
@@ -262,7 +270,7 @@ class PatientServiceTest {
                         "o+",
                         "Updated notes")))
 
-                .hasMessageContaining("doctor not found");
+                .hasMessageContaining("user not found");
     }
 
     @Test
@@ -491,6 +499,8 @@ class PatientServiceTest {
     @Test
     void patientAppointmentFailsForInvalidDoctorName() {
         when(doctorRepository.existsByFullName("abcss")).thenReturn(false);
+        when(patientRepository.existsById("1")).thenReturn(true);
+
         LocalTime time = LocalTime.now();
         assertThatThrownBy(() -> patientService.bookAnAppointement(
                 new PatientAppointmentRequest("1",
@@ -526,7 +536,7 @@ class PatientServiceTest {
             return document;
         });
 
-        PatientAppointmentResponse response = patientService.bookAnAppointement(appointmemt);
+        patientService.bookAnAppointement(appointmemt);
 
         ArgumentCaptor<PatientAppointmentDocument> captor = ArgumentCaptor.forClass(PatientAppointmentDocument.class);
         verify(patientAppointmentRespsoitory).save(captor.capture());

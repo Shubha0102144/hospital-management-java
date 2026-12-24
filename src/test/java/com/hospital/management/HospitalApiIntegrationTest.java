@@ -742,6 +742,51 @@ class HospitalApiIntegrationTest extends MongoTestcontainersConfig {
   }
 
   @Test
+  void adminCanReviewdoctorAppointments() throws Exception {
+
+    String adminToken = login("admin@hospital.local", "ChangeMe123!");
+    mockMvc.perform(delete("/api/v1/doctors/appointment/{id}", doctorId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void doctorCanReviewHisAppointments() throws Exception {
+
+    String doctorToken = login("doctor@hospital.local", "DoctorPass1");
+    mockMvc.perform(delete("/api/v1/doctors/appointment/{id}", doctorId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + doctorToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isOk());
+
+  }
+
+  @Test
+  void reviewDoctorAppointmentsRequiresAuthentication() throws Exception {
+
+    mockMvc.perform(delete("/api/v1/doctors/appointment/{id}", doctorId)
+        .contentType(MediaType.APPLICATION_JSON))
+        .andExpect(status().isUnauthorized());
+
+  }
+
+  @Test
+  void patientCannotReviewDoctorAppointments() throws Exception {
+
+    String doctorToken = login("doctor@hospital.local", "DoctorPass1");
+    mockMvc.perform(delete("/api/v1/doctors/appointment/{id}", doctorId)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + doctorToken)
+        .contentType(MediaType.APPLICATION_JSON))
+
+        .andExpect(status().isForbidden());
+
+  }
+
+  @Test
   void doctorCanDeleteAPatient() throws Exception {
 
     String doctorToken = login("doctor@hospital.local", "DoctorPass1");
