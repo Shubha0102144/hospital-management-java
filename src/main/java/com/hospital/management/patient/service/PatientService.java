@@ -100,9 +100,9 @@ public class PatientService {
         UserDocument user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new ResourceNotFoundException("user not found: " + request.userId()));
 
-        // if (!user.getRoles().contains(Role.PATIENT)) {
-        //     throw new BadRequestException("invalid role");
-        // }
+        if (!user.getRoles().contains(Role.PATIENT)) {
+            throw new BadRequestException("invalid role");
+        }
         DoctorDocument doctor = doctorRepository.findById(request.primaryDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("doctor not found: " + request.primaryDoctorId()));
 

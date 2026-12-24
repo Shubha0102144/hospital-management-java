@@ -34,10 +34,9 @@ public class DoctorMapper {
                 document.getDepartment());
 
     }
+
     public DoctorAppointmentResponse toResponsee(List<PatientAppointmentResponse> patient) {
-        return new DoctorAppointmentResponse(
-       
-            patient);      
+        return new DoctorAppointmentResponse(patient);
     }
 
 }
